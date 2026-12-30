@@ -1,6 +1,15 @@
-# Stickman Flash
+# Stickman Flash 4.0
 
 Guía portátil para animar figuras 2D con el ritmo del Flash clásico. Abre [SKILL.md](SKILL.md) y adjúntalo a tu asistente junto con la escena que quieras crear o corregir.
+
+## Cambios en 4.0
+
+- 2.0: contacto entre personajes, apoyos y cinemática inversa.
+- 3.0: continuidad corporal, transferencia de peso, actuación y relación con el entorno.
+- 4.0: rampas de velocidad con contactos sincronizados, afterimages, estelas, sombras, destellos e inversiones de color.
+- Control de calidad: revisar primero sin efectos y después en composición final, preservar duración y cronología del audio.
+
+La [skill actualizada](SKILL.md) es portable y conserva los estudios HTML anteriores. El motor concreto de ECO se distribuye aparte en el ZIP del proyecto editable.
 
 ## Estudios de movimiento
 
