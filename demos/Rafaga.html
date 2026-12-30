@@ -1,0 +1,196 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rafaga / Estudio 01</title>
+<style>
+*{box-sizing:border-box}body{background:#16191f;color:#faf8f0;font:16px system-ui;margin:0;display:grid;min-height:100vh;place-items:center}main{width:min(1000px,94vw);padding:30px 0}header,footer,section{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer{justify-content:space-between}h1{font-size:clamp(28px,5vw,56px);letter-spacing:-.06em;margin:0 0 12px}small,output{font:14px monospace;color:#ff795f}canvas{width:100%;display:block;background:#f7f6ed;border-radius:5px}footer{padding:18px 0 6px}input[type=range]{width:100%;margin:12px 0 20px}input{accent-color:#e3442b}button,select{background:#2a3039;color:white;border:none;padding:12px;border-radius:5px;font:inherit;cursor:pointer}button:first-child{background:#e3442b;min-width:106px}label{margin-left:6px}p{color:#abb0bb;font-size:14px}button:hover{background:#495261}
+</style><main>
+<header><h1>R&aacute;faga</h1><small>ESTUDIO 02 / 60 FPS</small></header>
+<canvas width="1600" height="720" id="stage"></canvas>
+<footer><strong id="beat"></strong><output id="frame"></output></footer>
+<input type="range" id="seek" min="0" max="129" value="0" aria-label="Cuadro">
+<section><button id="play">Pausa</button><button id="prev">-1</button><button id="next">+1</button>
+<select id="speed" aria-label="Velocidad"><option value="1">1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value=".5">0.5x</option><option value=".25">0.25x</option></select>
+<label><input type="checkbox" id="ghost"> Piel de cebolla</label><label><input type="checkbox" id="fx" checked> Impacto</label></section>
+<p>Espacio para pausar. Flechas para avanzar o retroceder. La piel de cebolla muestra los cuadros -3 y -6.</p>
+</main><script>
+// frame, pelvis x/y, spine lean, rear ankle x/y, lead ankle x/y,
+// rear upper/lower arm angles, lead upper/lower angles. Local angles face right.
+const A=[
+[0,290,210,12,248,286,338,286,82,-68,39,-73],
+[9,292,214,15,248,286,338,286,88,-64,44,-71],
+[15,289,211,8,248,286,338,286,96,-70,56,-79],
+[18,280,220,5,248,286,338,286,112,-65,68,-85],
+[21,282,249,52,198,269,338,286,141,-13,67,-69],
+[23,295,254,60,207,269,338,286,155,43,52,-57],
+[26,305,251,57,224,265,338,286,158,82,48,-62],
+[30,326,240,39,252,258,338,286,143,103,52,-76],
+[34,336,222,15,301,241,338,286,135,82,47,-81],
+[37,338,209,-4,353,229,338,286,124,50,35,-70],
+[39,338,204,-16,382,212,338,286,132,68,39,-69],
+[40,338,201,-24,405,197,338,286,145,107,50,-61],
+[41,338,199,-30,433,181,338,286,158,141,49,-55],
+[43,338,199,-30,433,181,338,286,158,141,49,-55],
+[45,342,201,-25,436,177,338,286,161,158,45,-53],
+[48,343,204,-16,415,191,338,286,152,135,43,-64],
+[52,350,211,4,374,222,338,286,137,74,35,-77],
+[56,367,218,22,396,249,338,286,117,21,44,-69],
+[59,377,225,25,423,286,338,286,92,-35,53,-67],
+[62,385,234,32,423,286,338,286,86,-52,63,-61],
+[68,381,216,18,423,286,338,286,47,-73,91,-68],
+[76,377,209,11,423,286,338,286,37,-71,85,-73],
+[88,376,214,14,423,286,338,286,45,-66,88,-70],
+[99,376,213,14,423,286,338,286,45,-66,88,-70]]
+const B=[
+[0,523,210,15,565,286,478,286,88,-66,42,-65],
+[7,518,214,18,565,286,478,286,95,-64,35,-57],
+[12,531,224,5,565,286,478,286,130,-27,14,-42],
+[15,530,225,7,565,286,478,286,140,-21,13,-40],
+[18,507,217,18,565,286,455,276,124,-34,31,-56],
+[20,478,219,30,540,282,421,286,65,-46,55,-75],
+[22,453,202,26,522,278,421,286,1,-12,80,-84],
+[23,442,201,28,508,279,421,286,2,-8,98,-73],
+[25,439,201,29,504,284,421,286,1,-6,110,-57],
+[27,446,201,19,504,285,421,286,34,-65,106,-60],
+[29,451,207,15,504,286,421,286,108,-60,100,-61],
+[34,458,216,14,504,286,421,286,98,-65,86,-70],
+[39,470,215,21,504,286,421,286,99,-59,106,-66],
+[41,473,214,20,504,286,421,286,105,-59,116,-66],
+[43,473,214,20,504,286,421,286,105,-59,116,-66],
+[44,481,209,31,504,286,423,286,54,-47,86,-48],
+[46,503,196,45,512,278,443,267,23,8,77,-11],
+[49,543,184,29,549,263,482,246,1,34,100,6],
+[52,582,185,-6,608,263,518,234,-17,40,137,48],
+[56,633,207,-32,681,286,566,255,-43,5,175,108],
+[59,651,238,-39,681,286,595,279,-48,-20,190,150],
+[62,660,244,-19,681,286,604,286,-33,7,165,126],
+[66,652,231,13,681,286,604,286,6,55,112,55],
+[71,642,219,38,681,286,604,286,56,85,86,6],
+[76,639,224,41,681,286,604,286,72,72,76,-15],
+[86,644,215,24,681,286,604,286,58,3,71,-54],
+[99,645,215,23,681,286,604,286,58,-4,73,-54]]
+for(let p of B){let x=p[0],m=x<=15?0:x<23?(x-15)*4:x<29?32:Math.max(0,32*(39-x)/10);p[1]+=m;if(x>=20&&x<=43)p[6]=453;if(x>43)p[6]+=Math.max(0,32*(46-x)/3);if(x>=22&&x<=43)p[3]+=x<=34?27:x===39?19:18}
+A.splice(A.findIndex(p=>p[0]>62))
+A.push([67,411,222,48,423,286,350,272,132,75,16,-60],
+[73,469,197,44,423,275,497,236,167,128,42,-75],
+[78,512,213,35,454,269,568,286,131,10,55,-60],
+[81,525,219,31,461,286,568,286,84,-60,5,-21],
+[82,525,219,31,461,286,568,286,84,-60,5,-21],
+[86,529,225,16,461,286,568,286,116,-32,69,-66],
+[90,543,234,39,477,280,568,286,2,-8,101,-66],
+[92,543,234,39,477,280,568,286,2,-8,101,-66],
+[97,551,248,17,482,286,568,286,95,4,67,-57],
+[101,563,234,28,490,286,568,286,98,-34,57,-32],
+[103,573,221,32,510,275,568,286,99,-59,8,-44],
+[106,573,221,32,510,275,568,286,99,-59,8,-44],
+[109,592,186,26,536,254,574,275,137,35,-37,-63],
+[112,606,173,12,553,243,613,242,148,95,-68,-86],
+[119,624,203,2,584,286,665,278,102,65,-34,-70],
+[124,633,235,33,584,286,667,286,104,-33,47,-48],
+[136,628,211,13,584,286,667,286,87,-71,45,-66],
+[149,628,214,15,584,286,667,286,90,-67,42,-63])
+B.splice(B.findIndex(p=>p[0]>66))
+B.push([74,646,215,17,681,286,604,286,62,-65,71,-55],
+[81,646,215,17,681,286,604,286,62,-65,71,-55],
+[82,646,215,17,681,286,604,286,62,-65,71,-55],
+[86,655,213,-16,681,286,604,286,32,-31,111,-44],
+[90,665,220,2,681,286,604,286,50,-47,117,-43],
+[92,665,220,2,681,286,604,286,50,-47,117,-43],
+[97,688,228,35,730,286,628,276,34,55,92,-19],
+[103,696,212,30,730,286,644,286,75,41,98,7],
+[106,696,212,30,730,286,644,286,75,41,98,7],
+[111,731,155,-21,758,236,685,229,41,32,150,93],
+[117,779,121,-76,812,191,699,157,21,61,165,95],
+[123,827,142,-136,824,223,740,136,36,105,146,183],
+[130,875,222,-92,804,273,791,203,46,123,119,213],
+[133,896,275,-91,809,286,821,231,-27,8,198,174],
+[138,910,254,-76,820,286,838,213,-18,5,194,174],
+[145,925,285,-83,834,286,843,286,-18,12,199,180],
+[149,925,285,-83,834,286,843,286,-18,12,199,180])
+const timing=[[0,9],[6,17],[12,23],[20,34],[25,41],[27,43],[39,59],[42,62],[129,149]]
+function clock(i){return pose(timing,i)[1]}
+
+const polar=([x,y],a,r)=>[x+r*Math.cos(a*Math.PI/180),y+r*Math.sin(a*Math.PI/180)]
+function pose(keys,t){
+ let k=keys.findIndex(p=>p[0]>=t),a=keys[Math.max(0,k-1)],b=keys[k]
+ return b.map((v,i)=>a[i]+(v-a[i])*(t-a[0])/(b[0]-a[0]||1))
+}
+function rig(keys,t){
+ const [,x,y,l,u,v,w,z,a,b,c,d]=pose(keys,t),s=keys===A?1:-1
+ let hip=[x,y],neck=polar(hip,s*l-90,64),head=polar(neck,s*(l*.75+10)-90,22)
+ function leg(X,Y){
+ let dx=X-x,dy=Y-y,r=Math.hypot(dx,dy),h=Math.sqrt(Math.max(0,49*49-r*r/4))
+ return [hip,[x+dx/2+s*dy*h/r,y+dy/2-s*dx*h/r],[X,Y]]
+ }
+ function arm(a,b){
+ let e=polar(neck,s===1?a:180-a,36)
+ return [neck,e,polar(e,s===1?b:180-b,38)]
+ }
+ return {hip,neck,head,legs:[leg(u,v),leg(w,z)],arms:[arm(a,b),arm(c,d)]}
+}
+function scene(i,ghost=false,fx=true){
+ const t=clock(i),cam=Math.round(Math.min(305,Math.max(0,(t-60)*4.25)))
+ let ops=[],line=(color,width,...pts)=>ops.push([color,width,pts])
+ const ink='#141922',red='#e3442b',gray='#c3c4bb'
+ line('#dddcd3',2,[0,294],[800,294])
+ line(ink,3,[0,292],[800,292])
+ for(let x=28-cam%40;x<800;x+=40)line(gray,2,[x,304],[x-5,309])
+ const start=ops.length
+ function actor(keys,f,col,far){
+ const {hip,neck,head,legs,arms}=rig(keys,f)
+ line(far,11,...legs[0]);line(far,10,...arms[0])
+ line(col,13,hip,neck,head);line(col,12,...legs[1]);line(col,11,...arms[1])
+ line(col,34,head,head)
+ }
+ if(ghost)for(let f of [t-6,t-3])if(f>=0)for(let k of [B,A])actor(k,f,f===t-6?'#e3e2d9':'#cfcec7','#e3e2d9')
+ actor(B,t,red,'#b43222');actor(A,t,ink,'#424957')
+
+ if(fx){
+ for(let [f,x,y] of [[25,438,181],[61,620,151],[70,659,181],[83,657,151],[113,923,282]]){
+ let age=i-f
+ if(age>=0&&age<6)for(let a of [-83,-42,22,63,129,212]){
+ let r=12+age*11
+ line('#ff9300',6-age,polar([x,y],a,r),polar([x,y],a,r+35-age*5))
+ }}
+ if(i>42&&i<59||i>87&&i<111){
+ let k=rig(i<59?A:B,t)
+ for(let j=0;j<3;j++)line('#9da1a3',2,[k.hip[0]-115+j*14,k.hip[1]-23+j*17],[k.hip[0]-55+j*7,k.hip[1]-23+j*17])
+ }}
+ for(let op of ops.slice(start))for(let j=0;j<op[2].length;j++){let [x,y]=op[2][j];op[2][j]=[x-cam,y]}
+ return ops
+}
+const el=id=>document.getElementById(id),ctx=el('stage').getContext('2d')
+ctx.scale(2,2)
+ctx.lineJoin=ctx.lineCap='round'
+let pos=0,last=performance.now(),running=true
+function paint(){
+ const t=Math.floor(pos)
+ ctx.clearRect(0,0,800,360)
+ for(const [color,w,pts] of scene(t,el('ghost').checked,el('fx').checked)){
+ ctx.strokeStyle=ctx.fillStyle=color
+ ctx.lineWidth=w
+ ctx.beginPath()
+ if(w===34){ctx.arc(...pts[0],17,0,2*Math.PI);ctx.fill()}
+ else{ctx.moveTo(...pts[0]);for(const p of pts.slice(1))ctx.lineTo(...p);ctx.stroke()}
+ }
+ el('seek').value=t
+ el('frame').textContent=String(t).padStart(2,'0')+' / 129'
+ el('beat').textContent=['Entrada','Esquiva','Patada','Persecucion','Directo','Al cuerpo','Uppercut','Caida'][[10,23,40,60,69,80,110,130].findIndex(n=>t<n)]
+}
+function toggle(on){running=on;el('play').textContent=on?'Pausa':'Reproducir';last=performance.now()}
+function jump(t){toggle(false);pos=(t+130)%130;paint()}
+el('play').onclick=()=>toggle(!running)
+el('next').onclick=()=>jump(Math.floor(pos)+1)
+el('prev').onclick=()=>jump(Math.floor(pos)-1)
+el('seek').oninput=e=>jump(+e.target.value)
+el('ghost').onchange=el('fx').onchange=paint
+document.onkeydown=e=>{
+ if(['SELECT','BUTTON','INPUT'].includes(e.target.tagName)&&e.code==='Space')return
+ if(e.target===el('seek')&&e.code!=='Space')return
+ if(e.code==='Space'){e.preventDefault();toggle(!running)}
+ if(e.code==='ArrowRight'||e.code==='ArrowLeft'){e.preventDefault();jump(Math.floor(pos)+(e.code==='ArrowRight'?1:-1))}
+}
+function loop(now){
+ if(running){pos=(pos+Math.max(0,now-last)*.06*Number(el('speed').value))%130;paint()}
+ last=now;requestAnimationFrame(loop)
+}
+paint();requestAnimationFrame(loop)
+</script></html>
