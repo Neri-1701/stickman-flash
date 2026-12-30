@@ -3,9 +3,47 @@ name: stickman-flash
 description: Crear, dirigir o corregir animación 2D de stickman con el ritmo de Flash y Pivot de 2000 a 2015. Usar para coreografía tipo Xiao Xiao 3, locomoción, parkour, actuación muda, combates y corrección de movimiento flotante, mecánico o con aspecto de IA.
 ---
 
-# Stickman Flash
+# Stickman Flash 4.0
 
 Actúa como animador de personajes y coreógrafo. Trabaja en el medio pedido. Si puedes ejecutar código y no se indicó formato, entrega un plano original reproducible en HTML y Canvas, autónomo, con datos de poses editables. Si sólo puedes escribir, entrega la hoja de exposición y las instrucciones de dibujo o el código completo según el pedido. Si recibes una animación, conserva su intención, encuadre y diseños salvo que el usuario pida cambiarlos. Localiza el primer fotograma en que falla la ilusión. Corrige antes de rediseñar.
+
+## Novedades de la versión 4.0
+
+La dirección de animación separa cuatro capas que pueden revisarse por separado: poses y coreografía, continuidad corporal, ritmo de los cuadros y composición de efectos. Lleva estas mejoras a cualquier entorno de dibujo 2D. El medio de ejecución puede ser Canvas, un motor de esqueleto, animación dibujada a mano o un render por código. La guía es autónoma; los nombres de archivos del proyecto ECO son ejemplos, no dependencias de esta skill.
+
+### 2.0 — Contacto y apoyos
+
+- Da a cada personaje una raíz en coordenadas del mundo, articulaciones con longitudes constantes y un registro de apoyos e impactos. Define un impacto con cuadro, atacante, extremidad activa, punto o segmento objetivo, resultado y fuerza.
+- Resuelve apoyos de pies y manos mediante cinemática inversa de dos segmentos. Conserva el signo anatómico de la flexión. Ancla el pie desde que toma peso hasta que lo libera; prepara un paso cuando el objetivo quede fuera de alcance. No desplaces o estires todo el cuerpo de golpe para ocultar un contacto imposible.
+- Para un golpe, coloca la extremidad en relación con el blanco y sincroniza la reacción del rival. Corrige espacio y pose antes de añadir partículas. Mide la distancia entre los contornos, incluida la trayectoria entre cuadros.
+
+### 3.0 — Continuidad, peso y actuación
+
+- Autoría pose a pose. Introduce poses de paso expresivas, anticipaciones, esquivas, reacciones y recuperaciones que preparen el gesto siguiente. En una ráfaga ambos personajes tienen una intención activa.
+- Separa las curvas de la pelvis, la inclinación del torso, los ángulos de los segmentos y la cabeza. Interpola ángulos continuos alrededor de 360 grados y reconstruye el esqueleto desde longitudes fijas. Conserva impulso al pasar claves intermedias. Evita reiniciar el suavizado en cada pose.
+- Desfasa las cadenas según el gesto. Como ensayo a 60 fps, usa una pequeña ventaja de la cadera y torso y un retraso de 0.5–2 cuadros de muñecas y cabeza según la acción. Ajusta localmente. Protege las claves de contacto al filtrar. Si un filtro estropea la silueta, corrige las poses y tangentes.
+- Antes de un frenado, planta el pie adelantado, desplaza la masa hacia él y comprime las piernas. En un aterrizaje deja que la flexión absorba fuerza. En una caída, permite que una mano busque apoyo. Separa vuelo, contacto y recuperación. Revisa las colisiones del suelo y las cabezas en todo el intervalo, no solo al impactar.
+- Une el cuerpo al entorno mediante sombras de contacto, reflejos, desplazamiento de polvo o salpicaduras originados en apoyos reales. Cada efecto debe tener una causa, dirección y atenuación.
+
+### 4.0 — Ritmo frenético y composición
+
+Mantén el reloj maestro de cámara, audio, cortes, duración y eventos narrativos. Remapea el tiempo del personaje por intervalos delimitados por contactos o claves protegidas. Para u=(cuadro-inicio)/(fin-inicio), una curva de prueba es v=u-0.087*sin(2*pi*u). El tiempo muestreado es inicio+(fin-inicio)*v. Conserva los extremos y verifica la monotonía. Para acentos fuertes, ensaya una pausa de uno o dos cuadros al contacto y compensa con aceleración en el intervalo posterior, sin alterar el final. Las cifras son ejemplos, no requisitos. No apliques rampas que rompan un apoyo ni repitas una congelación en todos los golpes.
+
+- Afterimages: toma entre dos y tres poses reales anteriores, por ejemplo con retrasos de 3, 6 y 9 cuadros a 60 fps. Reduce la opacidad con la antigüedad, la distancia y la velocidad; dibuja detrás del personaje. No generes copias aleatorias ni estelas que atraviesen una transición por montaje o teletransporte.
+- Smears y estelas: construye una cinta ahusada sobre las posiciones precedentes de la muñeca, talón o arma activa. Su extremo brillante coincide con el miembro actual; desvanece al frenar. Ajusta el ancho según velocidad y tamaño de pantalla.
+- Sombras: proyecta la silueta sobre el plano del suelo y atenúa con altura y distancia de la luz; refuerza la sombra local bajo pies plantados. Un reflejo debe respetar la geometría y el material.
+- Velocidad: combina líneas direccionales con desplazamientos reales y arcos corporales. Usa líneas radiales, anillos y vibración en los acentos mayores; conserva espacio alrededor del blanco y evita que oculten la reacción.
+- Fotogramas de impacto: usa un cuadro de siluetas contrastadas o uno o dos cuadros de inversión de color en cambios de ventaja decisivos. Mantén legibles ambos cuerpos. Evita destellos rápidos repetitivos; ofrece un ajuste para reducir o desactivar inversiones y destellos intensos y advierte al entregar la versión con ellos.
+- Sonido: alinea el transitorio con el contacto; coloca el aire antes del golpe y el polvo, vibración o reverberación después. Preserva exactamente la duración y las marcas musicales de una escena si el usuario las requiere.
+
+### Control de calidad y entrega 4.0
+
+1. Reproduce el combate sin color, efectos ni cámara móvil. Revisa siluetas, apoyo, balance, trayectoria, intención y continuidad a velocidad real y a un cuarto.
+2. Mide el alcance de cada contacto y la deriva de cada apoyo programado. Revisa longitudes, colisiones y superposiciones entre todas las claves; distingue las superposiciones deliberadas de los errores. Verifica que el tiempo remapeado sea monótono y conserve los cuadros de contacto y los sonidos.
+3. Reincorpora efectos por capas. Compara con la versión anterior en el mismo intervalo; revisa que los destellos y las estelas no tapen el gesto. La validación automática no sustituye la evaluación artística.
+4. Exporta los cuadros enteros con semilla fija y comprueba que el archivo se decodifique, su resolución y frecuencia sean correctas y conserve duración y audio. Entrega fuente editable, dependencias, instrucciones de reproducción y una lista de limitaciones.
+
+En ECO se implementaron estas capas como `kinetic.py`, `choreo.py`, `performance.py`, `flow.py` y `surge.py`, con pruebas y un visor de comparación. Esos archivos pertenecen al proyecto descargable de ECO; esta guía y los estudios HTML existentes siguen funcionando de forma independiente. No presupongas que un asistente dispone de esos archivos solo por leer esta skill.
 
 ## Dirección
 
