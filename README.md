@@ -1,6 +1,17 @@
-# Stickman Flash 4.0
+# Stickman Flash 5.0
 
 Guía portátil para animar figuras 2D con el ritmo del Flash clásico. Abre [SKILL.md](SKILL.md) y adjúntalo a tu asistente junto con la escena que quieras crear o corregir.
+
+## Cambios en 5.0
+
+- Motor de cuerpos con masa: poses como intenciones, resortes, golpes como impulsos y caídas con física. Está en [scripts](scripts) y sólo usa la biblioteca estándar de Python.
+- Dibujo con espalda curva, miembros ahusados y capas legibles, para Canvas, SVG o Skia.
+- Tabla para diagnosticar animaciones que flotan y lecciones de las peleas de Mac y ECO.
+- Se corrigen dos consejos de la 4.0: no suavices la animación terminada con filtros ni apliques una rampa de tiempo a cada intervalo.
+
+    python3 scripts/ejemplo.py salida.html
+
+La referencia del motor está en [references/motor.md](references/motor.md).
 
 ## Cambios en 4.0
 
@@ -9,12 +20,14 @@ Guía portátil para animar figuras 2D con el ritmo del Flash clásico. Abre [SK
 - 4.0: rampas de velocidad con contactos sincronizados, afterimages, estelas, sombras, destellos e inversiones de color.
 - Control de calidad: revisar primero sin efectos y después en composición final, preservar duración y cronología del audio.
 
-La [skill actualizada](SKILL.md) es portable y conserva los estudios HTML anteriores. El motor concreto de ECO se distribuye aparte en el ZIP del proyecto editable.
+La [skill actualizada](SKILL.md) es portable y conserva los estudios HTML anteriores.
 
 ## Estudios de movimiento
 
 Descarga el HTML de cada estudio y ábrelo en un navegador. Funciona sin conexión. Usa espacio, flechas, cámara lenta y piel de cebolla.
 
+- [Impulso](demos/Impulso.html) muestra el motor 5.0: choque, contragolpe, derrape y derribo en 330 cuadros a 60 fps.
+- [Motor](demos/Motor.html) es el estudio del primer motor.
 - [Ráfaga](demos/Rafaga.html) combina esquiva, patada, persecución y tres golpes de puño en 130 cuadros a 60 fps.
 - [Contrapié](demos/Contrapie.html) aísla la primera esquiva y la patada en 100 cuadros a 30 fps.
 

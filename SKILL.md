@@ -3,11 +3,78 @@ name: stickman-flash
 description: Crear, dirigir o corregir animación 2D de stickman con el ritmo de Flash y Pivot de 2000 a 2015. Usar para coreografía tipo Xiao Xiao 3, locomoción, parkour, actuación muda, combates y corrección de movimiento flotante, mecánico o con aspecto de IA.
 ---
 
-# Stickman Flash 4.0
+# Stickman Flash 5.0
 
 Actúa como animador de personajes y coreógrafo. Trabaja en el medio pedido. Si puedes ejecutar código y no se indicó formato, entrega un plano original reproducible en HTML y Canvas, autónomo, con datos de poses editables. Si sólo puedes escribir, entrega la hoja de exposición y las instrucciones de dibujo o el código completo según el pedido. Si recibes una animación, conserva su intención, encuadre y diseños salvo que el usuario pida cambiarlos. Localiza el primer fotograma en que falla la ilusión. Corrige antes de rediseñar.
 
-## Novedades de la versión 4.0
+## Versión 5.0: el cuerpo tiene masa
+
+Lee esto primero. Donde contradiga a una sección posterior, manda la 5.0. Nació de rehacer ECO 4.0, que pasaba todas sus pruebas y aun así flotaba.
+
+La idea central: **una pose es una intención, no una posición**. Escribe a dónde quiere llegar el cuerpo y deja que un resorte lo lleve, con retraso, un poco de sobrepaso y asentamiento. Un golpe es un impulso que entra por un punto y viaja. No es una pose de reacción.
+
+### Si la animación flota o parece hecha por IA
+
+| Lo que ves | Causa habitual | Qué hacer |
+| --- | --- | --- |
+| Todo se derrite, nada pesa | Una clave cada 5 o 6 cuadros y un filtro gaussiano encima | Borra las claves intermedias y el filtro. Deja 1 o 2 intenciones por acción y pon resortes |
+| El golpe suena pero no empuja | La reacción es otra pose interpolada | Mete velocidad angular en cuello, espalda y tronco, en ese orden, y desplaza la pelvis |
+| Pelean pegados | Sólo se anima el intercambio | Mide la separación. Alterna cuerpo a cuerpo, derrape, carrera y vuelo |
+| Torsos de palo | El tronco es una recta | Divide la columna en dos tramos, dibújala curva y adelanta el hombro hacia la mano |
+| Miembros negros que se confunden | Un solo contorno para toda la figura | Dibuja por capas, cada una con su borde, y aclara el brazo y la pierna lejanos |
+| Los golpes no pegan con la música | Contactos en cuadros sueltos | Saca el pulso y pon los contactos en múltiplos |
+
+No agregues efectos hasta que la pelea funcione en una tira de poses sin fondo.
+
+### Orden de cálculo
+
+1. Intenciones de pelvis, tronco, espalda, cuello y manos.
+2. Balance. El tronco se inclina hacia donde acelera la pelvis, unos 2 cuadros antes.
+3. Resortes con sustitución de estado en los contactos: en el cuadro del golpe la pose se cumple exacta y la corrección se reparte en los 6 cuadros anteriores.
+4. Pies plantados en el mundo. Dan pasos solos si la pelvis se aleja. En un empujón fuerte derrapan. La altura de la pelvis la manda la pierna de apoyo y la otra despega el talón, o el cuerpo se hunde en cada zancada.
+5. Manos con masa en coordenadas del mundo, no del cuerpo. Así se arrastran al arrancar y latiguean al frenar. Tras un golpe el puño vuelve desde la velocidad que traía.
+6. Vuelos como partículas con tono muscular, y regreso a la pose girando los huesos, nunca mezclando posiciones.
+7. Telas, después cámara y dibujo.
+
+Valores de partida a 60 fps (rapidez en rad/s y amortiguación): tronco 21 y 0.56, espalda 18 y 0.46, cuello 16 y 0.40, altura 24 y 0.55, manos 27 y 0.52. Para un personaje rígido, sube ambos. Para uno agotado o un títere, baja la rapidez al 60 %.
+
+### Golpe, pausa y música
+
+- Fija el punto de contacto, coloca la pelvis para que el miembro llegue sin estirarse y trabaja hacia atrás hasta la carga.
+- Orden del impulso: a la cabeza, cuello en 0, espalda en 1, tronco en 2 y rodillas en 3 cuadros. A la panza, primero la espalda. Varía cada valor un 10 % para que no haya dos reacciones iguales.
+- Congela el impacto de 1 a 7 cuadros según la fuerza y recupera ese tiempo saliendo más rápido. El reloj de la música no se mueve y el contacto conserva su cuadro.
+- Busca el pulso de la canción antes de coreografiar. A 180 BPM hay un pulso cada 20 cuadros: contactos en múltiplos de 10 y ráfagas en múltiplos de 5.
+- Cámara lenta sólo antes de dos golpes por pieza, como máximo.
+
+### Contar con el movimiento
+
+Dale a la pelea una idea que se vea sin texto. En ECO la copia repite a Mac con 13 cuadros de retraso, luego 6, luego 1, y al final le aplica su propio combo antes que él. El mismo combo visto dos veces, con los papeles cambiados, cuenta la derrota.
+
+Cambia la situación cada 2 segundos: choque, intercambio, derrape, cruce de lados, ráfaga, aire, caída. Deja respirar tras cada caída grande.
+
+### Dibujo
+
+- Miembros ahusados: raíz de 6, punta de 4.5 a 5, para una figura de 165. La articulación es una curva.
+- Dobla cada miembro en contra de su velocidad, hasta 7 unidades.
+- Une los contornos con curvas que pasen por los puntos medios. Con rectas se ven facetas en los planos cerrados.
+- Orden: brazo lejano, pierna lejana, tronco y pierna cercana, cabeza, brazo cercano. Tapa con un disco la unión del hombro.
+- La estrella del impacto va detrás de los cuerpos. Delante sólo van esquirlas finas.
+- Cuadros en negativo de 2 cuadros, reservados para los golpes que cambian la pelea. Deja un interruptor para apagarlos.
+
+## Motor 5.0
+
+Si puedes ejecutar Python, no vuelvas a escribir el rig. Ejecuta `python3 scripts/ejemplo.py salida.html`: comprueba una pelea de 5 segundos y escribe un reproductor autónomo. El resultado ya está en `demos/Impulso.html`. Lee `references/motor.md` antes de escribir una coreografía propia.
+
+| Archivo | Para qué |
+| --- | --- |
+| `scripts/cuerpo.py` | Motor completo. Biblioteca estándar |
+| `scripts/pelea.py` | `pega`, `recibe`, `vuela`, reloj con pausas y cámara |
+| `scripts/trazo.py`, `scripts/trazo.js` | Contornos para Skia, SVG o Pillow, y para Canvas |
+| `scripts/control.py` | Apoyos, contactos, tirones, suelo, pulso y reloj |
+
+Aprobar los números no prueba que se vea bien: ECO 4.0 los aprobaba. Mira siempre una tira de cuadros seguidos, y pide a la persona que juzgue el ritmo si no puedes ver el video en movimiento.
+
+## Historial: 2.0 a 4.0
 
 La dirección de animación separa cuatro capas que pueden revisarse por separado: poses y coreografía, continuidad corporal, ritmo de los cuadros y composición de efectos. Lleva estas mejoras a cualquier entorno de dibujo 2D. El medio de ejecución puede ser Canvas, un motor de esqueleto, animación dibujada a mano o un render por código. La guía es autónoma; los nombres de archivos del proyecto ECO son ejemplos, no dependencias de esta skill.
 
@@ -19,15 +86,15 @@ La dirección de animación separa cuatro capas que pueden revisarse por separad
 
 ### 3.0 — Continuidad, peso y actuación
 
-- Autoría pose a pose. Introduce poses de paso expresivas, anticipaciones, esquivas, reacciones y recuperaciones que preparen el gesto siguiente. En una ráfaga ambos personajes tienen una intención activa.
+- Prepara anticipaciones, esquivas y recuperaciones que lleven al gesto siguiente. Con el motor 5.0 no escribas poses de paso: las produce la inercia. En animación dibujada a mano sí hacen falta. En una ráfaga ambos personajes tienen una intención activa.
 - Separa las curvas de la pelvis, la inclinación del torso, los ángulos de los segmentos y la cabeza. Interpola ángulos continuos alrededor de 360 grados y reconstruye el esqueleto desde longitudes fijas. Conserva impulso al pasar claves intermedias. Evita reiniciar el suavizado en cada pose.
-- Desfasa las cadenas según el gesto. Como ensayo a 60 fps, usa una pequeña ventaja de la cadera y torso y un retraso de 0.5–2 cuadros de muñecas y cabeza según la acción. Ajusta localmente. Protege las claves de contacto al filtrar. Si un filtro estropea la silueta, corrige las poses y tangentes.
+- Desfasa las cadenas según el gesto. Como ensayo a 60 fps, usa una pequeña ventaja de la cadera y torso y un retraso de 0.5–2 cuadros de muñecas y cabeza según la acción. Ajusta localmente. No filtres la animación terminada para suavizarla. Si algo tiembla, sobran claves.
 - Antes de un frenado, planta el pie adelantado, desplaza la masa hacia él y comprime las piernas. En un aterrizaje deja que la flexión absorba fuerza. En una caída, permite que una mano busque apoyo. Separa vuelo, contacto y recuperación. Revisa las colisiones del suelo y las cabezas en todo el intervalo, no solo al impactar.
 - Une el cuerpo al entorno mediante sombras de contacto, reflejos, desplazamiento de polvo o salpicaduras originados en apoyos reales. Cada efecto debe tener una causa, dirección y atenuación.
 
 ### 4.0 — Ritmo frenético y composición
 
-Mantén el reloj maestro de cámara, audio, cortes, duración y eventos narrativos. Remapea el tiempo del personaje por intervalos delimitados por contactos o claves protegidas. Para u=(cuadro-inicio)/(fin-inicio), una curva de prueba es v=u-0.087*sin(2*pi*u). El tiempo muestreado es inicio+(fin-inicio)*v. Conserva los extremos y verifica la monotonía. Para acentos fuertes, ensaya una pausa de uno o dos cuadros al contacto y compensa con aceleración en el intervalo posterior, sin alterar el final. Las cifras son ejemplos, no requisitos. No apliques rampas que rompan un apoyo ni repitas una congelación en todos los golpes.
+Mantén el reloj maestro de cámara, audio, cortes, duración y eventos narrativos. Remapea el tiempo del personaje sólo alrededor de los impactos (ver 5.0). Una curva suave en todos los intervalos frena el cuerpo en cada contacto y lo hace flotar. Úsala en un tramo suelto. Para u=(cuadro-inicio)/(fin-inicio), una curva de prueba es v=u-0.087*sin(2*pi*u). El tiempo muestreado es inicio+(fin-inicio)*v. Conserva los extremos y verifica la monotonía. Para acentos fuertes, ensaya una pausa de uno o dos cuadros al contacto y compensa con aceleración en el intervalo posterior, sin alterar el final. Las cifras son ejemplos, no requisitos. No apliques rampas que rompan un apoyo ni repitas una congelación en todos los golpes.
 
 - Afterimages: toma entre dos y tres poses reales anteriores, por ejemplo con retrasos de 3, 6 y 9 cuadros a 60 fps. Reduce la opacidad con la antigüedad, la distancia y la velocidad; dibuja detrás del personaje. No generes copias aleatorias ni estelas que atraviesen una transición por montaje o teletransporte.
 - Smears y estelas: construye una cinta ahusada sobre las posiciones precedentes de la muñeca, talón o arma activa. Su extremo brillante coincide con el miembro actual; desvanece al frenar. Ajusta el ancho según velocidad y tamaño de pantalla.
@@ -43,7 +110,7 @@ Mantén el reloj maestro de cámara, audio, cortes, duración y eventos narrativ
 3. Reincorpora efectos por capas. Compara con la versión anterior en el mismo intervalo; revisa que los destellos y las estelas no tapen el gesto. La validación automática no sustituye la evaluación artística.
 4. Exporta los cuadros enteros con semilla fija y comprueba que el archivo se decodifique, su resolución y frecuencia sean correctas y conserve duración y audio. Entrega fuente editable, dependencias, instrucciones de reproducción y una lista de limitaciones.
 
-En ECO se implementaron estas capas como `kinetic.py`, `choreo.py`, `performance.py`, `flow.py` y `surge.py`, con pruebas y un visor de comparación. Esos archivos pertenecen al proyecto descargable de ECO; esta guía y los estudios HTML existentes siguen funcionando de forma independiente. No presupongas que un asistente dispone de esos archivos solo por leer esta skill.
+Los archivos `kinetic.py`, `choreo.py`, `performance.py`, `flow.py` y `surge.py` pertenecen a ECO 4.0 y ya no se usan. Los reemplaza el motor 5.0 incluido aquí.
 
 ## Dirección
 
@@ -128,6 +195,33 @@ Reproduce a velocidad real, a un cuarto y cuadro a cuadro alrededor de cada camb
 | Bucle con tirón | Compara posiciones y velocidades a ambos lados de la unión. Si la acción termina en otro lugar, usa un reinicio explícito de plano. |
 
 Entrega la pieza solicitada, con fuente editable cuando ayude. Señala brevemente qué comprobaste y cualquier límite real. No afirmes haber reproducido una pieza que sólo inspeccionaste en imágenes. Para iterar, cambia una variable por comparación y conserva la versión anterior.
+
+## Lecciones de la pelea de Mac
+
+En la primera versión de una pelea de feria patinaba el 59 % de los apoyos y había un golpe por compás, todos iguales. Rehecha con esta guía bajó al 2 %. Estos fallos aparecieron en el camino.
+
+- Claves lejanas. Si dos claves de una mano o de la cabeza distan más de medio segundo, la interpolación arrastra la pose durante todo el hueco. Conserva la pose y concentra el cambio en los últimos cuadros. El motor usa 11 y el resorte hace el resto, salvo en la posición horizontal.
+- Cuerpos encimados. Tras un golpe al abdomen el rival se pliega hacia el atacante. Empújalo al menos 25 unidades o las cabezas se funden.
+- Los caídos estorban. Lanza a cada derrotado fuera de la zona, pásalo al fondo y apágalo de color cuando se asiente. O úsalo, y haz que el siguiente lo salte.
+- La patada alta no llega. La pierna mide menos que torso y cabeza juntos. Apunta al cuello, sube de puntillas e inclina el tronco atrás. Contra alguien más grande exige salto o un apoyo, como correr por el mango de su arma.
+- El destello tapa el golpe. Dibújalo detrás de las figuras y pequeño. Deja un solo cuadro de impacto a pantalla completa para el remate.
+- El golpe se siente por la pausa. Congela de 2 a 4 cuadros en golpes cortos, de 5 a 8 en fuertes y hasta 12 en el remate, a 60 fps. Usa cámara lenta una vez, en la decisión más peligrosa.
+- Armas. Interpola su ángulo y no la punta. Comprueba que el cabezal de un mazo apoye en el suelo en lugar de hundirse. Al caer el dueño, suéltala con física propia.
+- Telas. Una cinta calculada con inercia muestra el frenado y el cambio de sentido mejor que una onda permanente.
+- Cámara en vertical. Encuadra con una caja que contenga a los dos que pelean y suavízala un cuarto de segundo. Acerca hasta que un cuerpo ocupe cerca de una cuarta parte del alto.
+- Más de un rival. Que un ataque esquivado golpee al compañero resuelve dos amenazas con un gesto y evita que alguien espere turno.
+
+## Lecciones de ECO
+
+- Un cuerpo caído se arrastraba solo por el piso. Las restricciones internas lo empujaban. Corrige el centro de masa después de resolverlas y detén el cuerpo cuando lleve un tercio de segundo asentado.
+- Dos caídas encadenadas. La nueva empieza en la pose exacta donde se cortó la anterior.
+- Una clave futura mueve el pasado. Si pones la posición del cuadro 1000 sin fijar la del 960, el personaje camina en medio. Usa `quieto` antes de cada espera.
+- Un giro de 360 grados debe volver a 0 en el cuadro siguiente, con claves rectas. Si no, el cuerpo se desenrolla durante segundos.
+- Pierna que pasa por la cadera. Da un punto intermedio al frente o la rodilla salta.
+- Golpe que no llega. Si el rival va muy alto, baja su vuelo. No estires la pierna.
+- Al terminar la coreografía vuelve a medir los contactos: cambiar un golpe mueve todo lo que sigue.
+- Cuadros vacíos. Si dos personajes se separan más de lo que cabe, la cámara centrada muestra piso. Limita la distancia o sigue a uno solo.
+- Prueba el paquete final en una carpeta limpia. Ahí aparece el archivo que faltaba.
 
 ## Referencias para profundizar
 
