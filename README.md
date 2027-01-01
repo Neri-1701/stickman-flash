@@ -1,6 +1,17 @@
-# Stickman Flash 5.0
+# Stickman Flash 6.0
 
 Guía portátil para animar figuras 2D con el ritmo del Flash clásico. Abre [SKILL.md](SKILL.md) y adjúntalo a tu asistente junto con la escena que quieras crear o corregir.
+
+## Cambios en 6.0
+
+- Motor nuevo que calcula el cuerpo desde el suelo: se escriben apoyos y gestos, y la cadera sale de la física. Necesita numpy.
+- El modelo cambia entre cuadros: estira, encoge, aplasta y se vuelve goma.
+- El ritmo depende de la intención de cada escena, con dos relojes para elegir.
+- Detector de hilos, hoja de poses en SVG y reproductor para cualquier coreografía.
+
+    python3 scripts/ejemplo6.py salida.html hoja.svg
+
+La referencia está en [references/motor6.md](references/motor6.md).
 
 ## Cambios en 5.0
 
@@ -26,6 +37,7 @@ La [skill actualizada](SKILL.md) es portable y conserva los estudios HTML anteri
 
 Descarga el HTML de cada estudio y ábrelo en un navegador. Funciona sin conexión. Usa espacio, flechas, cámara lenta y piel de cebolla.
 
+- [Desde el suelo](demos/Desde_el_suelo.html) muestra el motor 6.0: Mac contra tres en 8 segundos.
 - [Impulso](demos/Impulso.html) muestra el motor 5.0: choque, contragolpe, derrape y derribo en 330 cuadros a 60 fps.
 - [Motor](demos/Motor.html) es el estudio del primer motor.
 - [Ráfaga](demos/Rafaga.html) combina esquiva, patada, persecución y tres golpes de puño en 130 cuadros a 60 fps.

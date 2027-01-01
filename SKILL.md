@@ -3,13 +3,74 @@ name: stickman-flash
 description: Crear, dirigir o corregir animación 2D de stickman con el ritmo de Flash y Pivot de 2000 a 2015. Usar para coreografía tipo Xiao Xiao 3, locomoción, parkour, actuación muda, combates y corrección de movimiento flotante, mecánico o con aspecto de IA.
 ---
 
-# Stickman Flash 5.0
+# Stickman Flash 6.0
 
 Actúa como animador de personajes y coreógrafo. Trabaja en el medio pedido. Si puedes ejecutar código y no se indicó formato, entrega un plano original reproducible en HTML y Canvas, autónomo, con datos de poses editables. Si sólo puedes escribir, entrega la hoja de exposición y las instrucciones de dibujo o el código completo según el pedido. Si recibes una animación, conserva su intención, encuadre y diseños salvo que el usuario pida cambiarlos. Localiza el primer fotograma en que falla la ilusión. Corrige antes de rediseñar.
 
+## Versión 6.0: el cuerpo se mueve desde el suelo
+
+Lee esto primero. Donde contradiga a una sección posterior, manda la 6.0. El diagnóstico lo dio el autor de la serie: los personajes parecían títeres movidos con cuerdas desde arriba. Era literal. Hasta la 5.0 se animaba la pelvis y los pies la seguían.
+
+La idea central: **escribe dónde pisa, qué pie carga y qué hacen tronco y manos. Nunca escribas dónde está la cadera.** La cadera es consecuencia del apoyo, y en el aire sólo se puede caer.
+
+### Cómo se anima
+
+1. Trabaja como en Pivot: dibujos, no curvas. Cada dibujo hereda el anterior y sólo lleva lo que cambia. 24 por segundo de autoría.
+2. Antes de mover un pie, pasa el peso al otro. Antes de saltar, baja. El empujón lo paga un paso.
+3. **Brinca y sostén.** Llega a la pose en 1 o 2 dibujos y quédate. En las peleas de referencia que se midieron, entre un tercio y 40 % de los cuadros son pose sostenida.
+4. Pelea cerca, con los pies plantados y el torso muy doblado. No regreses a guardia entre golpes: la recuperación de uno es la carga del siguiente.
+5. Mantén al rival en el aire. Cada golpe lo manda a donde va a estar el siguiente (`clava`).
+6. Resuelve todos los cuerpos juntos. Un agarre, un apoyo en la espalda o un golpe dependen de los dos.
+7. Mete actuación: contar a los rivales, llamar con la mano, dudar, mirar lo que se cayó.
+
+### Cambia el modelo entre cuadros
+
+Un muñeco redibujado a mano nunca mide lo mismo dos veces. Después de resolver, `modelos.redibuja` estira el miembro que sale disparado, encoge el que se recoge o gira hacia cámara, aplasta el torso al aterrizar, deja de goma al que recibe y deforma la cabeza en el impacto. No se tocan los pies apoyados, los agarres ni el cuadro de contacto.
+
+### El ritmo sale de la intención
+
+No hay un tempo correcto. Decide qué debe sentir el espectador en cada escena y elige el reloj después.
+
+| Intención | Reloj | Silencios |
+| --- | --- | --- |
+| Duelo emocionante, varios rivales | `reloj200`, golpes al pulso o a su mitad | Una pausa de actuación cada 4 o 5 segundos |
+| Villano superior | `pulso`. El héroe va rápido, el villano casi no se mueve | La música se corta cada vez que lo detienen |
+| Paliza | Pocos golpes, muy espaciados, cada uno cambia el lugar | Después de cada caída |
+| Humillación, rescate | Sin reloj. Poses largas | Casi todo |
+
+Frenético es encadenado, no acelerado. Si se siente ensayado, no subas la velocidad de todo: frena en medio de cada tramo y acelera en los extremos (`A` de .5 a .7).
+
+### Villano contenido y derrota
+
+Un villano da miedo por lo que no hace. Dale una mano a la espalda, que pare sin mirar y que no dé pasos atrás. Deja que el héroe acierte una vez, para que el cambio pese. En la derrota importa lo que pierde (un objeto que ya conocemos) más que el número de golpes. Quien llega a rescatar recoge primero ese objeto.
+
+### Lo que falló, para no repetirlo
+
+- Copiar captura de movimiento real: natural, pero sin encanto stickman. Aprende de ella el peso y exagera el resto.
+- Hiperacelerar: los cuerpos se ven rígidos y nada se lee.
+- Suavizar con más claves o filtros: vuelve la gelatina.
+- Manos tiesas: en calma cuelgan al frente del muslo, nunca detrás.
+- Muñecas dibujadas: sobran. El miembro termina en punta redonda.
+- Coreografía de ensayo: uno pega, otro espera. Solapa la carga del siguiente con la reacción del anterior.
+- Dos cabezas encimadas cuando uno carga a otro: separa las caderas unas 40 unidades y endereza al de atrás.
+
+### Motor 6.0
+
+Ejecuta `python3 scripts/ejemplo6.py salida.html hoja.svg` (necesita numpy). Escribe una pelea de 8 segundos contra tres, su hoja de poses y el parte. El resultado está en `demos/Desde_el_suelo.html`. Lee `references/motor6.md` antes de coreografiar; trae una plantilla corta.
+
+| Archivo | Para qué |
+| --- | --- |
+| `scripts/vivo.py` | Motor: apoyo, caída libre, cuerpos juntos, relojes, detector de hilos |
+| `scripts/modelos.py` | Cambio de modelo entre cuadros |
+| `scripts/gestos.py` | Correr, caer, levantarse, colgar sin fuerza |
+| `scripts/hoja.py` | Hoja de poses con papel cebolla y parte con números |
+| `scripts/ejemplo_html.py` | Reproductor autónomo para cualquier coreografía |
+
+Orden de trabajo: poses en la hoja, parte, modelos, y sólo entonces cámara, efectos y sonido. El motor 5.0 sigue incluido y sirve sin numpy.
+
 ## Versión 5.0: el cuerpo tiene masa
 
-Lee esto primero. Donde contradiga a una sección posterior, manda la 5.0. Nació de rehacer ECO 4.0, que pasaba todas sus pruebas y aun así flotaba.
+Donde contradiga a una sección posterior, manda la 5.0. Nació de rehacer ECO 4.0, que pasaba todas sus pruebas y aun así flotaba.
 
 La idea central: **una pose es una intención, no una posición**. Escribe a dónde quiere llegar el cuerpo y deja que un resorte lo lleve, con retraso, un poco de sobrepaso y asentamiento. Un golpe es un impulso que entra por un punto y viaja. No es una pose de reacción.
 
